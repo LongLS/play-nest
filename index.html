@@ -6,6 +6,7 @@
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1"><script src="assets/js/language-router.js?v=home-reviews-1"></script>
+        <link rel="preload" as="image" href="assets/img/figma/mobile-hero/background.webp" media="(max-width: 767px)" fetchpriority="high">
         <meta name="author" content="PlayNest">
         <meta name="description" content="PlayNest Game Box Hà Nội là private gaming lounge với phòng riêng, PS5, Nintendo và Netflix cho cặp đôi, gia đình, hội bạn tại 146 Trần Bình.">
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -150,57 +151,6 @@
                             
     </head>
     <body class="playnest-public playnest-home">
-
-         <!-- Preloader Start -->
-        <div id="preloader" class="preloader">
-            <div class="animation-preloader">
-                <div class="spinner">                
-                </div>
-                <div class="txt-loading">
-                    <span data-text-preloader="P" class="letters-loading">
-                        P
-                    </span>
-                    <span data-text-preloader="L" class="letters-loading">
-                        L
-                    </span>
-                    <span data-text-preloader="A" class="letters-loading">
-                        A
-                    </span>
-                    <span data-text-preloader="Y" class="letters-loading">
-                        Y
-                    </span>
-                    <span data-text-preloader="N" class="letters-loading">
-                        N
-                    </span>
-                    <span data-text-preloader="E" class="letters-loading">
-                        E
-                    </span>
-                    <span data-text-preloader="S" class="letters-loading">
-                        S
-                    </span>
-                    <span data-text-preloader="T" class="letters-loading">
-                        T
-                    </span>
-                </div>
-                <p class="text-center">PS5 • Nintendo • Netflix</p>
-            </div>
-            <div class="loader">
-                <div class="row">
-                    <div class="col-3 loader-section section-left">
-                        <div class="bg"></div>
-                    </div>
-                    <div class="col-3 loader-section section-left">
-                        <div class="bg"></div>
-                    </div>
-                    <div class="col-3 loader-section section-right">
-                        <div class="bg"></div>
-                    </div>
-                    <div class="col-3 loader-section section-right">
-                        <div class="bg"></div>
-                    </div>
-                </div>
-            </div>
-        </div>  
 
         <!-- GT Back To Top Start -->
         <button id="gt-back-top" class="gt-back-to-top show">
@@ -375,37 +325,43 @@
 
         <!-- GT Hero Section5 Start -->
         <div class="hero-section hero-7 fix bg-cover" style="background-image: url(assets/img/home-3/hero/bg.webp);">
-            <div class="left-image wow img-custom-anim-left">
-                <img src="assets/img/home-3/hero/02.png" alt="">
-            </div>
-             <div class="left-image-2 wow img-custom-anim-right">
-                <img src="assets/img/home-3/hero/04.png" alt="">
-            </div>
-             <div class="right-image wow img-custom-anim-right">
-                <img src="assets/img/home-3/hero/03.png" alt="">
-            </div>
-            <div class="right-image-2 wow img-custom-anim-left">
-                <img src="assets/img/home-3/hero/05.png" alt="">
-            </div>
-            <div class="blur-shape">
-                <img src="assets/img/home-3/hero/blur.png" alt="">
-            </div>
-            <div class="blur-shape-2">
-                <img src="assets/img/home-3/hero/blur-2.png" alt="">
-            </div>
+            <picture class="left-image wow img-custom-anim-left">
+                <source media="(min-width: 1400px)" srcset="assets/img/home-3/hero/02.webp">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="568" height="580" decoding="async">
+            </picture>
+             <picture class="left-image-2 wow img-custom-anim-right">
+                <source media="(min-width: 1400px)" srcset="assets/img/home-3/hero/04.webp">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="445" height="584" decoding="async">
+            </picture>
+             <picture class="right-image wow img-custom-anim-right">
+                <source media="(min-width: 1400px)" srcset="assets/img/home-3/hero/03.webp">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="568" height="580" decoding="async">
+            </picture>
+            <picture class="right-image-2 wow img-custom-anim-left">
+                <source media="(min-width: 1400px)" srcset="assets/img/home-3/hero/05.webp">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="444" height="584" decoding="async">
+            </picture>
+            <picture class="blur-shape">
+                <source media="(min-width: 1400px)" srcset="assets/img/home-3/hero/blur.png">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="129" height="262" decoding="async">
+            </picture>
+            <picture class="blur-shape-2">
+                <source media="(min-width: 1400px)" srcset="assets/img/home-3/hero/blur-2.png">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="129" height="262" decoding="async">
+            </picture>
              <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-xl-12">
                         <div class="hero-content">
-                            <h6 class="wow fadeInUp">Private Gaming Lounge Hà Nội</h6>
-                            <h1 class="wow fadeInUp" data-wow-delay=".3s">
+                            <h6>Private Gaming Lounge Hà Nội</h6>
+                            <h1>
                                 PlayNest Game Box Hà Nội<br>
                                 PS5 - Nintendo - Netflix
                             </h1>
-                            <p class="wow fadeInUp" data-wow-delay=".5s">
+                            <p>
                                 Phòng game riêng tư cho cặp đôi, gia đình và hội bạn tại 146 Trần Bình.
                             </p>
-                            <div class="hero-button wow fadeInUp" data-wow-delay=".3s">
+                            <div class="hero-button">
                                 <a href="contact.html" class="gt-theme-btn">
                                     Liên hệ đặt phòng
                                 </a>
@@ -434,7 +390,7 @@
             <div class="container">
                 <div class="playnest-gta-feature__card">
                     <a class="playnest-gta-feature__image" href="gta-6-ps5-ha-noi.html" aria-label="Xem thông tin GTA 6 tại PlayNest">
-                        <img src="assets/img/games/ps5/grand-theft-auto-vi.jpg" alt="Chơi GTA 6 trên PS5 tại PlayNest Hà Nội" width="800" height="600" loading="eager" fetchpriority="high">
+                        <img src="assets/img/games/ps5/grand-theft-auto-vi.jpg" alt="Chơi GTA 6 trên PS5 tại PlayNest Hà Nội" width="800" height="600" loading="lazy" decoding="async">
                     </a>
                     <div class="playnest-gta-feature__content">
                         <span class="playnest-gta-feature__eyebrow">Mới tại PlayNest · PS5</span>
@@ -458,7 +414,7 @@
                             <div class="about-image-2 wow animated-image">
                                 <img class="rounded-4" src="assets/img/home-7/about/playnest-game-room.webp" alt="Phòng game riêng PlayNest với TV, sofa và cửa sổ lớn" width="1280" height="880" loading="lazy" decoding="async">
                                 <div class="ellipse-shape">
-                                    <img src="assets/img/home-7/about/ellipse.png" alt="">
+                                    <img src="assets/img/home-7/about/ellipse.webp" alt="" loading="lazy" decoding="async" width="1098" height="868">
                                 </div>
                             </div>
                         </div>
@@ -581,7 +537,10 @@
                         <div class="swiper-wrapper">
                             <div class="swiper-slide">
                                 <div class="gt-game-case-image">
-                                    <img src="assets/img/home-3/game-case-study/game-01.jpg" alt="Game It Takes Two tại PlayNest">
+                                    <img src="assets/img/home-3/game-case-study/game-01.webp"
+                                         srcset="assets/img/home-3/game-case-study/game-01-768.webp 768w, assets/img/home-3/game-case-study/game-01.webp 1440w"
+                                         sizes="auto, (max-width: 639px) 92vw, (max-width: 767px) 584px, (max-width: 991px) 700px, (max-width: 1199px) 940px, (max-width: 1399px) 1120px, 1300px"
+                                         alt="Game It Takes Two tại PlayNest" width="1440" height="649" loading="lazy" decoding="async">
                                     <div class="gt-game-case-content">
                                         <span class="gt-box">Phiêu lưu</span>
                                         <h3>It Takes Two</h3>
@@ -594,7 +553,10 @@
                             </div>
                             <div class="swiper-slide">
                                 <div class="gt-game-case-image">
-                                    <img src="assets/img/home-3/game-case-study/game-02.jpg" alt="Game Split Fiction tại PlayNest">
+                                    <img src="assets/img/home-3/game-case-study/game-02.webp"
+                                         srcset="assets/img/home-3/game-case-study/game-02-768.webp 768w, assets/img/home-3/game-case-study/game-02.webp 1440w"
+                                         sizes="auto, (max-width: 639px) 92vw, (max-width: 767px) 584px, (max-width: 991px) 700px, (max-width: 1199px) 940px, (max-width: 1399px) 1120px, 1300px"
+                                         alt="Game Split Fiction tại PlayNest" width="1440" height="649" loading="lazy" decoding="async">
                                     <div class="gt-game-case-content">
                                         <span class="gt-box">Đồng đội</span>
                                         <h3>Split Fiction</h3>
@@ -607,7 +569,10 @@
                             </div>
                             <div class="swiper-slide">
                                 <div class="gt-game-case-image">
-                                    <img src="assets/img/home-3/game-case-study/game-03.jpg" alt="Game Overcooked tại PlayNest">
+                                    <img src="assets/img/home-3/game-case-study/game-03.webp"
+                                         srcset="assets/img/home-3/game-case-study/game-03-768.webp 768w, assets/img/home-3/game-case-study/game-03.webp 1440w"
+                                         sizes="auto, (max-width: 639px) 92vw, (max-width: 767px) 584px, (max-width: 991px) 700px, (max-width: 1199px) 940px, (max-width: 1399px) 1120px, 1300px"
+                                         alt="Game Overcooked tại PlayNest" width="1440" height="649" loading="lazy" decoding="async">
                                     <div class="gt-game-case-content">
                                         <span class="gt-box">Party</span>
                                         <h3>Overcooked</h3>
@@ -620,7 +585,10 @@
                             </div>
                             <div class="swiper-slide">
                                 <div class="gt-game-case-image">
-                                    <img src="assets/img/home-3/game-case-study/game-04.jpg" alt="Game EA Sports FC tại PlayNest">
+                                    <img src="assets/img/home-3/game-case-study/game-04.webp"
+                                         srcset="assets/img/home-3/game-case-study/game-04-768.webp 768w, assets/img/home-3/game-case-study/game-04.webp 1440w"
+                                         sizes="auto, (max-width: 639px) 92vw, (max-width: 767px) 584px, (max-width: 991px) 700px, (max-width: 1199px) 940px, (max-width: 1399px) 1120px, 1300px"
+                                         alt="Game EA Sports FC tại PlayNest" width="1440" height="649" loading="lazy" decoding="async">
                                     <div class="gt-game-case-content">
                                         <span class="gt-box">Thể thao</span>
                                         <h3>EA Sports FC</h3>
@@ -633,7 +601,10 @@
                             </div>
                             <div class="swiper-slide">
                                 <div class="gt-game-case-image">
-                                    <img src="assets/img/home-3/game-case-study/game-05.jpg" alt="Game Mortal Kombat tại PlayNest">
+                                    <img src="assets/img/home-3/game-case-study/game-05.webp"
+                                         srcset="assets/img/home-3/game-case-study/game-05-768.webp 768w, assets/img/home-3/game-case-study/game-05.webp 1440w"
+                                         sizes="auto, (max-width: 639px) 92vw, (max-width: 767px) 584px, (max-width: 991px) 700px, (max-width: 1199px) 940px, (max-width: 1399px) 1120px, 1300px"
+                                         alt="Game Mortal Kombat tại PlayNest" width="1440" height="649" loading="lazy" decoding="async">
                                     <div class="gt-game-case-content">
                                         <span class="gt-box">Đối kháng</span>
                                         <h3>Mortal Kombat</h3>
@@ -646,7 +617,10 @@
                             </div>
                             <div class="swiper-slide">
                                 <div class="gt-game-case-image">
-                                    <img src="assets/img/home-3/game-case-study/game-06.jpg" alt="Nintendo Party tại PlayNest">
+                                    <img src="assets/img/home-3/game-case-study/game-06.webp"
+                                         srcset="assets/img/home-3/game-case-study/game-06-768.webp 768w, assets/img/home-3/game-case-study/game-06.webp 1440w"
+                                         sizes="auto, (max-width: 639px) 92vw, (max-width: 767px) 584px, (max-width: 991px) 700px, (max-width: 1199px) 940px, (max-width: 1399px) 1120px, 1300px"
+                                         alt="Nintendo Party tại PlayNest" width="1440" height="649" loading="lazy" decoding="async">
                                     <div class="gt-game-case-content">
                                         <span class="gt-box">Gia đình</span>
                                         <h3>Nintendo Party</h3>
