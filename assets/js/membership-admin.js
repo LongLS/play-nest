@@ -18,6 +18,27 @@
   const formatDate = function (value) { return value ? new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" }).format(new Date(value)) : "—"; };
   const dateStart = function (id) { return byId(id).value ? new Date(byId(id).value + "T00:00:00").toISOString() : null; };
   const dateEnd = function (id) { if (!byId(id).value) return null; const date = new Date(byId(id).value + "T00:00:00"); date.setDate(date.getDate() + 1); return date.toISOString(); };
+  const memberCreatedDate = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric"
+  });
+
+  function formatMemberCreatedAt(value) {
+    return value ? memberCreatedDate.format(new Date(value)) : "—";
+  }
+
+  function memberCreatedDateBoundary(id, exclusiveEnd = false) {
+    const value = byId(id).value;
+    if (!value) return null;
+    const date = new Date(value + "T00:00:00+07:00");
+    if (exclusiveEnd) date.setUTCDate(date.getUTCDate() + 1);
+    return date.toISOString();
+  }
+
+  function adminMemberPhone(member) {
+    if (member.phone === null) return "Đã ẩn danh";
+    return member.phone || member.masked_phone || "—";
+  }
+
   const activityActions = {
     member_lookup:"Tra cứu thông tin thành viên",member_created:"Tạo thành viên mới",member_updated:"Cập nhật trạng thái thành viên",member_phone_changed:"Thay đổi số điện thoại thành viên",member_anonymized:"Xóa thông tin nhận diện của thành viên",phone_verified:"Xác minh số điện thoại",
     earn_submitted:"Gửi yêu cầu tích điểm",earn_approved:"Duyệt yêu cầu tích điểm",earn_rejected:"Từ chối yêu cầu tích điểm",earn_cancelled:"Hủy yêu cầu tích điểm",earn_reversed:"Thu hồi số điểm đã cộng",points_adjusted:"Điều chỉnh điểm thành viên",points_expired:"Ghi nhận điểm hết hạn",
@@ -263,10 +284,19 @@
   async function loadMembers(page) {
     if (profile.role !== "manager") return; pages.members = page || pages.members;
     const status = byId("member-list-status").value; const type = byId("member-list-type").value;
-    const data = await rpc("admin_member_list", { p_search: byId("member-list-search").value.trim() || null, p_active: status ? status === "active" : null, p_from: dateStart("member-list-from"), p_to: dateEnd("member-list-to"), p_min_points: byId("member-min-points").value ? Number(byId("member-min-points").value) : null, p_max_points: byId("member-max-points").value ? Number(byId("member-max-points").value) : null, p_returning: type ? type === "returning" : null, p_page: pages.members, p_page_size: pageSize });
+    const data = await rpc("admin_member_list", { p_search: byId("member-list-search").value.trim() || null, p_active: status ? status === "active" : null, p_from: memberCreatedDateBoundary("member-list-from"), p_to: memberCreatedDateBoundary("member-list-to", true), p_min_points: byId("member-min-points").value ? Number(byId("member-min-points").value) : null, p_max_points: byId("member-max-points").value ? Number(byId("member-max-points").value) : null, p_returning: type ? type === "returning" : null, p_page: pages.members, p_page_size: pageSize });
     const body = byId("member-list"); body.replaceChildren(); byId("member-list-empty").hidden = data.rows.length > 0;
     data.rows.forEach(function (item) {
-      const row = document.createElement("tr"); row.append(cell(item.member_code),cell(item.display_name || "Chưa cập nhật"),cell(item.masked_phone),cell(item.available_points + " (chờ " + item.pending_points + ")"),cell(item.visit_count),cell(money(item.total_spend)));
+      const row = document.createElement("tr");
+      row.append(
+        cell(item.member_code),
+        cell(item.display_name || "Chưa cập nhật"),
+        cell(adminMemberPhone(item)),
+        cell(formatMemberCreatedAt(item.created_at)),
+        cell(item.available_points + " (chờ " + item.pending_points + ")"),
+        cell(item.visit_count),
+        cell(money(item.total_spend))
+      );
       const state = document.createElement("td"); const pill = document.createElement("span"); pill.className = "status-pill " + (item.active ? "status-pill--success" : "status-pill--danger"); pill.textContent = item.active ? "Hoạt động" : "Đã khóa"; state.appendChild(pill); row.appendChild(state);
       const actions = document.createElement("td"); const view = document.createElement("button"); view.className = "table-action approve"; view.textContent = "Chi tiết"; view.addEventListener("click", function () { openMemberDetail(item.id); }); actions.appendChild(view); row.appendChild(actions); body.appendChild(row);
     });
@@ -283,7 +313,27 @@
   async function openMemberDetail(id) {
     try {
       const data = await rpc("admin_member_detail", { p_member_id: id }); const content = byId("member-detail-content"); content.replaceChildren(); byId("member-detail-title").textContent = data.member_code;
-      const grid = document.createElement("div"); grid.className = "detail-grid"; [["Tên",data.display_name||"Chưa cập nhật"],["Điện thoại",data.masked_phone],["Điểm khả dụng",data.available_points],["Điểm chờ",data.pending_points],["Lượt chơi",data.visit_count],["Trạng thái",data.active?"Hoạt động":"Đã khóa"]].forEach(function(item){const a=document.createElement("article");const s=document.createElement("span");const b=document.createElement("strong");s.textContent=item[0];b.textContent=item[1];a.append(s,b);grid.appendChild(a);});content.appendChild(grid);
+      const grid = document.createElement("div");
+      grid.className = "detail-grid";
+      const fields = [
+        ["Tên", data.display_name || "Chưa cập nhật"],
+        ["Điện thoại", adminMemberPhone(data)],
+        ["Ngày tạo", formatMemberCreatedAt(data.created_at)],
+        ["Điểm khả dụng", data.available_points],
+        ["Điểm chờ", data.pending_points],
+        ["Lượt chơi", data.visit_count],
+        ["Trạng thái", data.active ? "Hoạt động" : "Đã khóa"]
+      ];
+      fields.forEach(function ([label, value]) {
+        const field = document.createElement("article");
+        const name = document.createElement("span");
+        const text = document.createElement("strong");
+        name.textContent = label;
+        text.textContent = value;
+        field.append(name, text);
+        grid.appendChild(field);
+      });
+      content.appendChild(grid);
       content.appendChild(detailTable("Lịch sử ghé chơi",["Hóa đơn","Thời gian","Số tiền","Điểm","Trạng thái"],data.visits.map(function(v){return[v.invoice_code,formatDate(v.occurred_at),money(v.eligible_amount),v.points,v.status];})));
       content.appendChild(detailTable("Lịch sử điểm",["Loại","Biến động","Số dư","Lý do","Thời gian"],data.ledger.map(function(v){return[v.type,v.points_delta,v.balance_after,v.reason,formatDate(v.created_at)];})));
       content.appendChild(detailTable("Quà đã đổi",["Phần thưởng","Điểm","Xác minh","Nhân viên","Thời gian"],data.redemptions.map(function(v){return[v.reward_name,v.points_spent,v.verification_method,v.staff_name,formatDate(v.redeemed_at)];})));
@@ -292,7 +342,7 @@
       toggle.addEventListener("click",async function(){const reason=prompt(data.active?"Lý do khóa tài khoản:":"Lý do mở khóa:");if(!reason)return;if(!confirm("Xác nhận thay đổi trạng thái thành viên?"))return;await updateMember(id,data.display_name,!data.active,reason);});
       anonymize.addEventListener("click",async function(){const reason=prompt("Nhập lý do ẩn danh dữ liệu (tối thiểu 10 ký tự):");if(!reason||!confirm("Ẩn danh sẽ xóa thông tin cá nhân và không thể hoàn tác. Tiếp tục?"))return;try{await rpc("admin_anonymize_member",{p_member_id:id,p_reason:reason});byId("member-detail-dialog").close();notice("Đã ẩn danh thành viên.","success");loadMembers(1);}catch(error){notice(error.message,"error");}});
       const verify=document.createElement("button");verify.className="admin-button admin-button--ghost";verify.textContent=data.phone_verified_at?"Đã xác minh SĐT":"Xác minh SĐT";verify.disabled=Boolean(data.phone_verified_at);verify.addEventListener("click",async function(){const method=prompt("Phương thức xác minh:","OTP thủ công");const note=prompt("Ghi chú xác minh:");if(!method||!note)return;try{await rpc("verify_member_phone",{p_member_id:id,p_method:method,p_note:note});notice("Đã xác minh số điện thoại.","success");openMemberDetail(id);}catch(error){notice(error.message,"error");}});
-      const changePhone=document.createElement("button");changePhone.className="admin-button admin-button--ghost";changePhone.textContent="Đổi SĐT";changePhone.addEventListener("click",async function(){const phone=prompt("Số điện thoại mới:");const method=prompt("Phương thức xác minh quyền sở hữu:","OTP thủ công");const note=prompt("Ghi chú/bằng chứng xác minh:");if(!phone||!method||!note||!confirm("Xác nhận đổi số điện thoại thành viên?"))return;try{await rpc("admin_change_member_phone",{p_member_id:id,p_new_phone:phone,p_method:method,p_note:note});notice("Đã đổi và xác minh số điện thoại.","success");openMemberDetail(id);}catch(error){notice(error.message,"error");}});actions.append(edit,toggle,verify,changePhone,anonymize);content.appendChild(actions);byId("member-detail-dialog").showModal();
+      const changePhone=document.createElement("button");changePhone.className="admin-button admin-button--ghost";changePhone.textContent="Đổi SĐT";changePhone.addEventListener("click",async function(){const phone=prompt("Số điện thoại mới:");const method=prompt("Phương thức xác minh quyền sở hữu:","OTP thủ công");const note=prompt("Ghi chú/bằng chứng xác minh:");if(!phone||!method||!note||!confirm("Xác nhận đổi số điện thoại thành viên?"))return;try{await rpc("admin_change_member_phone",{p_member_id:id,p_new_phone:phone,p_method:method,p_note:note});notice("Đã đổi và xác minh số điện thoại.","success");await Promise.all([openMemberDetail(id),loadMembers(pages.members)]);}catch(error){notice(error.message,"error");}});actions.append(edit,toggle,verify,changePhone,anonymize);content.appendChild(actions);byId("member-detail-dialog").showModal();
     } catch (error) { notice(error.message,"error"); }
   }
 
