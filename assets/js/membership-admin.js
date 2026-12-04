@@ -8,6 +8,7 @@
   let memberSuggestionTimer;
   let memberSuggestionRequest=0;
   let earnListRequest = 0;
+  let leaderboardRequest = 0;
   const pages = { members: 1, earns: 1, redemptions: 1, activity: 1 };
   const pageSize = 15;
   const maxEarnAmount = 99999999;
@@ -404,6 +405,89 @@
     });
     renderPagination("earn-pagination", data, loadEarns);
   }
+
+  async function loadMemberLeaderboard(tab) {
+    const panel = byId(tab.getAttribute("aria-controls"));
+    const body = panel.querySelector("tbody");
+    const status = panel.querySelector('[role="status"]');
+    const request = ++leaderboardRequest;
+    body.replaceChildren();
+    status.hidden = false;
+    status.textContent = "Đang tải bảng xếp hạng…";
+    try {
+      const rows = await rpc("admin_member_leaderboard", { p_rank_by: tab.dataset.earnTab });
+      if (request !== leaderboardRequest) return;
+      rows.forEach(function (item) {
+        const row = document.createElement("tr");
+        const name = document.createElement("strong");
+        const code = document.createElement("small");
+        const member = document.createElement("td");
+        name.textContent = item.display_name || "Chưa cập nhật tên";
+        code.textContent = item.member_code;
+        member.append(name, code);
+        row.append(cell(item.place), member, cell(item.score, "member-ranking-score"));
+        body.appendChild(row);
+      });
+      status.textContent = rows.length ? "" : "Chưa có thành viên đủ điều kiện xếp hạng.";
+      status.hidden = rows.length > 0;
+    } catch (error) {
+      if (request !== leaderboardRequest) return;
+      status.textContent = "Không tải được bảng xếp hạng. Bấm lại tab để thử.";
+    }
+  }
+
+  function refreshEarnTab() {
+    const tab = byId("earn-tabs").querySelector('[aria-selected="true"]');
+    if (tab.dataset.earnTab === "history") {
+      return loadEarns(pages.earns).catch(function (error) {
+        notice("Không tải được lịch sử tích điểm: " + error.message, "error");
+      });
+    }
+    return loadMemberLeaderboard(tab);
+  }
+
+  function selectEarnTab(tab) {
+    byId("earn-tabs").querySelectorAll('[role="tab"]').forEach(function (button) {
+      const selected = button === tab;
+      button.classList.toggle("is-active", selected);
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      byId(button.getAttribute("aria-controls")).hidden = !selected;
+    });
+  }
+
+  function resetEarnTabs() {
+    leaderboardRequest++;
+    selectEarnTab(byId("earn-history-tab"));
+    document.querySelectorAll(".member-ranking-table tbody").forEach(function (body) {
+      body.replaceChildren();
+    });
+  }
+
+  function bindEarnTabs() {
+    const tabList = byId("earn-tabs");
+    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        if (tabList.hidden) return;
+        selectEarnTab(tab);
+        refreshEarnTab();
+      });
+    });
+    tabList.addEventListener("keydown", function (event) {
+      const index = tabs.indexOf(event.target);
+      const next = {
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+      }[event.key];
+      if (index < 0 || next === undefined) return;
+      event.preventDefault();
+      tabs[next].focus();
+    });
+  }
+
   async function cancelEarn(id){const reason=prompt("Lý do hủy yêu cầu:");if(!reason||!confirm("Xác nhận hủy yêu cầu đang chờ?"))return;try{await rpc("cancel_earn_request",{p_request_id:id,p_reason:reason});notice("Đã hủy yêu cầu.","success");await Promise.all([loadEarns(pages.earns),loadPending(),loadDashboard()]);}catch(error){notice(error.message,"error");}}
 
   async function loadRedemptions(page){pages.redemptions=page||pages.redemptions;const data=await rpc("redemption_list",{p_search:byId("redemption-search").value.trim()||null,p_from:dateStart("redemption-from"),p_to:dateEnd("redemption-to"),p_page:pages.redemptions,p_page_size:pageSize});const body=byId("redemption-list");body.replaceChildren();byId("redemption-empty").hidden=data.rows.length>0;data.rows.forEach(function(item){const row=document.createElement("tr");row.append(cell(item.member_code+"\n"+(item.display_name||"")),cell(item.reward_name),cell(item.points_spent),cell((item.status||"—")+" · "+(item.verification_method||"")),cell(item.handled_by_name||item.redeemed_by_name||"—"),cell(formatDate(item.fulfilled_at||item.redeemed_at)));const actions=document.createElement("td");if(profile.role==="manager"&&item.status==="pending"){const cancel=document.createElement("button");cancel.className="table-action";cancel.textContent="Hủy & hoàn điểm";cancel.addEventListener("click",async function(){const reason=prompt("Lý do hủy/hoàn điểm:");if(!reason||!confirm("Xác nhận hủy mã và hoàn điểm cho khách?"))return;try{await rpc("customer_cancel_redemption",{p_redemption_id:item.id,p_reason:reason});notice("Đã hủy mã và hoàn điểm.","success");await loadRedemptions(pages.redemptions);}catch(error){notice(error.message,"error");}});actions.appendChild(cancel);}row.appendChild(actions);body.appendChild(row);});renderPagination("redemption-pagination",data,function(next){loadRedemptions(next);});}
@@ -444,6 +528,7 @@
 
   async function initialize(event) {
     client = event.detail.client; profile = event.detail.profile;
+    resetEarnTabs();
     document.body.dataset.role=profile.role;
     byId("ops-user-name").textContent = profile.display_name || event.detail.session.user.email;
     byId("ops-user-role").textContent = profile.role === "manager" ? "Admin" : "Nhân viên";
@@ -462,7 +547,7 @@
           loadPending().catch(function (error) { notice("Không tải được yêu cầu chờ duyệt: " + error.message, "error"); });
         }
         if (panel === "earn-points") {
-          loadEarns(pages.earns).catch(function (error) { notice("Không tải được lịch sử tích điểm: " + error.message, "error"); });
+          refreshEarnTab();
         }
       });
     });
@@ -475,5 +560,7 @@
     try { await Promise.all([loadDashboard(), loadRewards(), loadSettings(), loadPending(), loadMembers(1), loadEarns(1), loadRedemptions(1), loadActivity(1), loadStaff()]); } catch (error) { notice("Dashboard chưa sẵn sàng: " + error.message + ". Hãy chạy đầy đủ migration Supabase mới.", "error"); }
   }
 
+  bindEarnTabs();
+  byId("admin-logout").addEventListener("click", resetEarnTabs);
   document.addEventListener("playnest:admin-ready", initialize);
 })();

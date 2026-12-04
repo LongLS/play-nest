@@ -31,3 +31,11 @@ label{color:var(--text);font-weight:500}label>span{display:block;margin-bottom:4
 
 .member-search-field{position:relative}.member-search-control{position:relative}.member-suggestions{position:absolute;z-index:30;top:calc(100% + 6px);right:0;left:0;overflow:hidden;border:1px solid var(--border);border-radius:12px;background:#fff;box-shadow:var(--shadow-lg)}.member-suggestion{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;border:0;border-bottom:1px solid var(--border);color:var(--text);background:#fff;text-align:left}.member-suggestion:last-child{border-bottom:0}.member-suggestion:hover,.member-suggestion:focus{background:var(--brand-soft);outline:0}.member-suggestion>span:first-child{display:grid;gap:2px}.member-suggestion strong{font-size:14px}.member-suggestion small{color:var(--muted);font-size:13px}.member-suggestion>span:last-child{flex:0 0 auto;color:var(--brand);font-size:12px;font-weight:700}
 @media(max-width:639px){body[data-role=staff] .admin-header{display:flex;min-height:56px;justify-content:flex-end;padding:8px 12px}body[data-role=staff] .admin-header>a,body[data-role=staff] .admin-header>div{display:none}body[data-role=staff] #admin-logout{width:auto;min-height:40px;padding:8px 12px;white-space:nowrap;border-radius:10px}body[data-role=staff] #admin-logout .ui-icon{width:19px;height:19px}}
+
+.member-ranking-table td{min-width:0;vertical-align:middle}
+.member-ranking-table th:first-child,.member-ranking-table td:first-child{width:1%;min-width:0;text-align:center}
+.member-ranking-table th:last-child,.member-ranking-table td:last-child{width:1%;text-align:right}
+.member-ranking-table td:nth-child(2){overflow-wrap:anywhere}
+.member-ranking-table td small{display:block;color:var(--muted)}
+.member-ranking-score{color:var(--brand);font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:639px){.earn-tabs button{flex:1 1 0;min-width:0;padding-inline:6px}}
