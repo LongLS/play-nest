@@ -7,6 +7,7 @@
   let rewardPreviewUrl;
   let memberSuggestionTimer;
   let memberSuggestionRequest=0;
+  let earnListRequest = 0;
   const pages = { members: 1, earns: 1, redemptions: 1, activity: 1 };
   const pageSize = 15;
   const maxEarnAmount = 99999999;
@@ -349,8 +350,59 @@
   async function updateMember(id,name,active,reason){try{await rpc("admin_update_member",{p_member_id:id,p_display_name:name,p_active:active,p_reason:reason});byId("member-detail-dialog").close();notice("Đã cập nhật thành viên.","success");await loadMembers(pages.members);}catch(error){notice(error.message,"error");}}
 
   async function loadEarns(page) {
-    pages.earns=page||pages.earns;const data=await rpc("earn_request_list",{p_status:byId("earn-list-status").value||null,p_search:byId("earn-list-search").value.trim()||null,p_from:dateStart("earn-list-from"),p_to:dateEnd("earn-list-to"),p_page:pages.earns,p_page_size:pageSize});const body=byId("earn-list");body.replaceChildren();byId("earn-list-empty").hidden=data.rows.length>0;
-    data.rows.forEach(function(item){const row=document.createElement("tr"),pointsCell=cell(item.points+(item.abnormal?" ⚠":""));if(item.abnormal)pointsCell.title="Cảnh báo giao dịch giá trị cao — Admin vẫn có thể duyệt sau khi đối soát hóa đơn.";row.append(cell(item.invoice_code),cell(item.member_code+"\n"+(item.display_name||"")),cell(money(item.eligible_amount)),pointsCell,cell(formatDate(item.occurred_at)),cell(item.submitted_by_name));const st=document.createElement("td");st.appendChild(statusLabel(item.status));row.appendChild(st);const actions=document.createElement("td");if(item.status==="pending"&&profile.role==="manager"){const approve=document.createElement("button"),reject=document.createElement("button");approve.className="table-action approve";reject.className="table-action";approve.textContent="Duyệt";reject.textContent="Từ chối";approve.addEventListener("click",function(){review(item.id,true);});reject.addEventListener("click",function(){review(item.id,false);});actions.append(approve,reject);}else if(item.status==="pending"){const cancel=document.createElement("button");cancel.className="table-action";cancel.textContent="Hủy";cancel.addEventListener("click",function(){cancelEarn(item.id);});actions.appendChild(cancel);}row.appendChild(actions);body.appendChild(row);});renderPagination("earn-pagination",data,function(next){loadEarns(next);});
+    const request = ++earnListRequest;
+    pages.earns = page || pages.earns;
+    const data = await rpc("earn_request_list", {
+      p_status: byId("earn-list-status").value || null,
+      p_search: byId("earn-list-search").value.trim() || null,
+      p_from: dateStart("earn-list-from"),
+      p_to: dateEnd("earn-list-to"),
+      p_page: pages.earns,
+      p_page_size: pageSize
+    });
+    if (request !== earnListRequest) return;
+    const body = byId("earn-list");
+    body.replaceChildren();
+    byId("earn-list-empty").hidden = data.rows.length > 0;
+    data.rows.forEach(function (item) {
+      const row = document.createElement("tr");
+      const pointsCell = cell(item.points + (item.abnormal ? " ⚠" : ""));
+      if (item.abnormal) pointsCell.title = "Cảnh báo giao dịch giá trị cao — Admin vẫn có thể duyệt sau khi đối soát hóa đơn.";
+      row.append(
+        cell(item.invoice_code),
+        cell(item.member_code + "\n" + (item.display_name || "")),
+        cell(money(item.eligible_amount)),
+        pointsCell,
+        cell(item.available_points ?? "—"),
+        cell(formatDate(item.occurred_at)),
+        cell(item.submitted_by_name)
+      );
+      const state = document.createElement("td");
+      state.appendChild(statusLabel(item.status));
+      const actions = document.createElement("td");
+      if (item.status === "pending") {
+        if (profile.role === "manager") {
+          const approve = document.createElement("button");
+          const reject = document.createElement("button");
+          approve.className = "table-action approve";
+          reject.className = "table-action";
+          approve.textContent = "Duyệt";
+          reject.textContent = "Từ chối";
+          approve.addEventListener("click", function () { review(item.id, true); });
+          reject.addEventListener("click", function () { review(item.id, false); });
+          actions.append(approve, reject);
+        } else {
+          const cancel = document.createElement("button");
+          cancel.className = "table-action";
+          cancel.textContent = "Hủy";
+          cancel.addEventListener("click", function () { cancelEarn(item.id); });
+          actions.appendChild(cancel);
+        }
+      }
+      row.append(state, actions);
+      body.appendChild(row);
+    });
+    renderPagination("earn-pagination", data, loadEarns);
   }
   async function cancelEarn(id){const reason=prompt("Lý do hủy yêu cầu:");if(!reason||!confirm("Xác nhận hủy yêu cầu đang chờ?"))return;try{await rpc("cancel_earn_request",{p_request_id:id,p_reason:reason});notice("Đã hủy yêu cầu.","success");await Promise.all([loadEarns(pages.earns),loadPending(),loadDashboard()]);}catch(error){notice(error.message,"error");}}
 
@@ -402,7 +454,18 @@
       document.querySelector('[data-panel="earn-points"] span').textContent = "Tích điểm / Lịch sử của tôi";
       if (!profile.can_redeem) document.querySelector('[data-panel="reward-redemption"]').hidden = true;
     }
-    document.querySelectorAll(".ops-nav button").forEach(function (button) { button.addEventListener("click", function () { showPanel(button.dataset.panel); if(button.dataset.panel==="earn-approval")loadPending().catch(function(error){notice("Không tải được yêu cầu chờ duyệt: "+error.message,"error");}); }); });
+    document.querySelectorAll(".ops-nav button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        const panel = button.dataset.panel;
+        showPanel(panel);
+        if (panel === "earn-approval") {
+          loadPending().catch(function (error) { notice("Không tải được yêu cầu chờ duyệt: " + error.message, "error"); });
+        }
+        if (panel === "earn-points") {
+          loadEarns(pages.earns).catch(function (error) { notice("Không tải được lịch sử tích điểm: " + error.message, "error"); });
+        }
+      });
+    });
     window.addEventListener("hashchange", function () { showPanel(window.location.hash.slice(1)); });
     byId("membership-refresh").addEventListener("click", loadDashboard); byId("pending-refresh").addEventListener("click", loadPending);
     byId("overview-range").addEventListener("change",loadDashboard);byId("member-list-filter").addEventListener("click",function(){loadMembers(1);});byId("earn-list-filter").addEventListener("click",function(){loadEarns(1);});byId("redemption-filter").addEventListener("click",function(){loadRedemptions(1);});byId("activity-filter").addEventListener("click",function(){loadActivity(1);});

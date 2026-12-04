@@ -97,7 +97,7 @@
 
             <section class="ops-panel" id="earn-points">
                 <div class="panel-heading"><div><span class="admin-eyebrow">Theo dõi &amp; đối soát</span><h2>Lịch sử tích điểm</h2><p class="ops-subtle">Để tích điểm mới, hãy tra cứu khách hàng và bấm “Tích điểm”.</p></div><button class="admin-button" id="earn-find-member" type="button"><img class="ui-icon" src="../assets/img/admin-icons/user-search-line.svg" alt="" aria-hidden="true">Tra cứu khách</button></div>
-                <div class="list-toolbar list-toolbar--wide"><input id="earn-list-search" type="search" placeholder="Mã hóa đơn hoặc mã thành viên"><select id="earn-list-status"><option value="">Tất cả trạng thái</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối/đã hủy</option><option value="reversed">Đã đảo điểm</option></select><input id="earn-list-from" type="date" aria-label="Từ ngày"><input id="earn-list-to" type="date" aria-label="Đến ngày"><button class="admin-button" id="earn-list-filter" type="button">Lọc</button></div><div class="admin-table-wrap"><table><thead><tr><th>Hóa đơn</th><th>Thành viên</th><th>Số tiền</th><th>Điểm</th><th>Ngày thanh toán</th><th>Nhân viên</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="earn-list"></tbody></table><div class="admin-empty" id="earn-list-empty" hidden>Chưa có yêu cầu phù hợp.</div></div><div class="pagination" id="earn-pagination"></div>
+                <div class="list-toolbar list-toolbar--wide"><input id="earn-list-search" type="search" placeholder="Mã hóa đơn hoặc mã thành viên"><select id="earn-list-status"><option value="">Tất cả trạng thái</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối/đã hủy</option><option value="reversed">Đã đảo điểm</option></select><input id="earn-list-from" type="date" aria-label="Từ ngày"><input id="earn-list-to" type="date" aria-label="Đến ngày"><button class="admin-button" id="earn-list-filter" type="button">Lọc</button></div><div class="admin-table-wrap"><table><thead><tr><th>Hóa đơn</th><th>Thành viên</th><th>Số tiền</th><th>Điểm hóa đơn</th><th title="Số điểm khả dụng của thành viên">Điểm hiện tại</th><th>Ngày thanh toán</th><th>Nhân viên</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="earn-list"></tbody></table><div class="admin-empty" id="earn-list-empty" hidden>Chưa có yêu cầu phù hợp.</div></div><div class="pagination" id="earn-pagination"></div>
             </section>
 
             <section class="ops-panel" id="earn-approval">
@@ -172,6 +172,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../assets/js/supabase-config.js"></script>
     <script src="../assets/js/survey-admin.js?v=20261126-password-flow-6"></script>
-    <script src="../assets/js/membership-admin.js?v=20261203-member-details"></script>
+    <script src="../assets/js/membership-admin.js?v=20261204-earn-balances"></script>
 </body>
 </html>
