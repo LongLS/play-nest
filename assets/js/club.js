@@ -14,10 +14,13 @@
   function setRewardImage(img,reward,kind){
     const fallback="../assets/img/figma/club/"+(kind==="default"?"club-crown":kind)+".webp";
     const configuredImage=reward.image_url?.trim();
-    if(configuredImage&&configuredImage!==fallback){
-      img.addEventListener("error",()=>{img.src=fallback;},{once:true});
-    }
-    img.src=configuredImage||fallback;
+    const useFallback=()=>{
+      img.classList.add("reward-image--fallback");
+      img.src=fallback;
+    };
+    if(!configuredImage||configuredImage===fallback){useFallback();return;}
+    img.addEventListener("error",useFallback,{once:true});
+    img.src=configuredImage;
   }
   function rewardLabel(reward){const kind=rewardKind(reward);return kind==="snack"?"Snack bất kỳ":kind==="drink"?"Nước lon bất kỳ":kind==="voucher-20"?"Voucher 20K":kind==="voucher-50"?"Voucher 50K Galaxy":reward.name;}
   function rewardCard(reward){const card=document.createElement("article"),kind=rewardKind(reward);card.className="reward-card reward-card--"+kind;const img=document.createElement("img");setRewardImage(img,reward,kind);img.alt="";const title=document.createElement("h3");title.textContent=rewardLabel(reward);const desc=document.createElement("p");desc.textContent=reward.description||reward.conditions||"Phần thưởng PlayNest";const validity=document.createElement("small");validity.className="reward-card__validity";validity.textContent="Dùng trong "+(reward.valid_days||7)+" ngày";const foot=document.createElement("div");foot.className="reward-card__foot";const points=document.createElement("strong");points.textContent=reward.points_cost;const button=document.createElement("button");button.className="button";button.textContent=reward.out_of_stock?"Tạm hết":reward.eligible?"Đổi quà":"Thiếu "+reward.missing_points;button.disabled=!reward.eligible;button.title=reward.out_of_stock?"Phần thưởng hiện đã hết":reward.eligible?"Đổi quà":"Còn thiếu "+reward.missing_points+" điểm";button.addEventListener("click",()=>{selectedReward=reward;byId("redeem-name").textContent=reward.name;byId("redeem-condition").textContent=reward.conditions||"Áp dụng theo điều kiện tại quầy PlayNest.";byId("redeem-validity").textContent="Sau khi xác nhận, mã nhận quà có hiệu lực trong "+(reward.valid_days||7)+" ngày. Bạn có thể đổi ở nhà và mang mã đến PlayNest trong thời gian này.";byId("redeem-cost").textContent=reward.points_cost+" điểm";byId("redeem-dialog").showModal();});foot.append(points,button);card.append(img,title,desc,validity,foot);return card;}
