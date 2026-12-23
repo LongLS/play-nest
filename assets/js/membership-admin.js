@@ -150,14 +150,129 @@
     if(profile.role!=="manager")return;const data=await rpc("admin_overview_series",{p_from:dates.from.toISOString(),p_to:dates.to.toISOString()});renderBars("chart-members",data.daily,"new_members");renderBars("chart-visits",data.daily,"visits");renderBars("chart-points",data.daily,"points_earned","points_used");const rewards=byId("chart-rewards");rewards.replaceChildren();(data.top_rewards||[]).forEach(function(item){const row=document.createElement("div"),name=document.createElement("span"),count=document.createElement("strong");name.textContent=item.name;count.textContent=item.redemptions+" lượt";row.append(name,count);rewards.appendChild(row);});if(!(data.top_rewards||[]).length)rewards.textContent="Chưa có lượt đổi quà trong kỳ.";const recent=byId("overview-recent");recent.replaceChildren();(data.recent_activity||[]).forEach(function(item){const row=document.createElement("div"),name=document.createElement("span"),time=document.createElement("strong");name.textContent=(item.actor_name||"Hệ thống")+" · "+activityLabel(item.action);time.textContent=formatDate(item.created_at);row.append(name,time);recent.appendChild(row);});if(!(data.recent_activity||[]).length)recent.textContent="Chưa có hoạt động.";
   }
 
+  let lookupVersion = 0;
+  let redeemBusy = false;
+
+  async function updateCounter(member) {
+    const buttons = [byId("counter-open"), byId("earn-counter-open")];
+    buttons.forEach(button => { button.hidden = true; });
+    if (!member) return;
+    try {
+      const data = await rpc("counter_rewards", {p_member_id: member.id});
+      if (member !== currentMember) return;
+      member.available_points = data.balance;
+      byId("lookup-balance").textContent = data.balance;
+      byId("earn-selected-meta").textContent = member.masked_phone + " · " + data.balance +
+        " điểm khả dụng · " + member.pending_points + " điểm chờ";
+      const count = data.gifts.filter(gift => gift.cost <= data.balance).length;
+      buttons.forEach(button => {
+        button.hidden = false;
+        button.textContent = count ? "Nhắc khách đổi quà · " + count + " lựa chọn" : "Xem mốc đổi quà";
+        button.onclick = () => openCounter(member, data);
+      });
+    } catch (error) {
+      if (member === currentMember) lookupStatus("Chưa tải được danh sách quà. " + error.message, "error");
+    }
+  }
+
+  function openCounter(member, data) {
+    if (currentMember !== member || redeemBusy) return;
+    const dialog = byId("counter-dialog");
+    const list = byId("counter-list");
+    const allowed = profile.role === "manager" || profile.can_redeem;
+    byId("counter-title").textContent = (member.display_name || "Khách") + " · " + member.member_code;
+    byId("counter-info").textContent = data.balance + " điểm khả dụng · " + member.pending_points + " điểm chờ";
+    byId("counter-message").textContent = "";
+    byId("counter-invoice").value = byId("earn-dialog").open ? byId("earn-invoice").value : "";
+    byId("counter-promo").checked = false;
+    byId("counter-fields").hidden = !allowed || !data.gifts.some(g => !g.requires_code && g.cost <= data.balance);
+    list.replaceChildren();
+    if (!data.gifts.length) list.textContent = "Chưa có quà khả dụng.";
+    for (const gift of data.gifts) {
+      const row = document.createElement("article");
+      const label = document.createElement("div");
+      label.textContent = gift.name + " · " + gift.cost + " điểm";
+      if (gift.conditions) {
+        const note = document.createElement("small");
+        note.textContent = gift.conditions;
+        label.append(note);
+      }
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "admin-button";
+      const missing = gift.cost - data.balance;
+      action.disabled = missing > 0 || !allowed;
+      if (missing > 0) action.textContent = "Thiếu " + missing + " điểm";
+      else if (!allowed) action.textContent = "Nhờ quản lý";
+      else if (gift.requires_code) {
+        action.textContent = "Nhận mã từ khách";
+        action.onclick = () => {
+          dialog.close();
+          byId("earn-dialog").close();
+          showPanel("reward-redemption");
+        };
+      } else {
+        action.textContent = "Đổi tại quầy";
+        action.onclick = () => redeemCounter(member, gift, data.balance);
+      }
+      row.append(label, action);
+      list.append(row);
+    }
+    dialog.showModal();
+  }
+
+  async function redeemCounter(member, gift, balance) {
+    const invoice = byId("counter-invoice").value.trim();
+    const output = byId("counter-message");
+    if (redeemBusy || member !== currentMember) return;
+    if (!invoice) {
+      byId("counter-invoice").focus();
+      output.textContent = "Nhập mã hóa đơn trước khi đổi.";
+      return;
+    }
+    if (!window.confirm("Khách " + byId("counter-title").textContent + " đã đồng ý nhận " +
+      gift.name + " trên hóa đơn " + invoice + "? Trừ " + gift.cost + " điểm, còn " +
+      (balance - gift.cost) + " điểm. Chỉ xác nhận khi trao quà.")) return;
+    redeemBusy = true;
+    const dialog = byId("counter-dialog");
+    dialog.querySelectorAll("button,input").forEach(el => { el.disabled = true; });
+    dialog.oncancel = event => event.preventDefault();
+    output.textContent = "Đang xác nhận…";
+    try {
+      const remaining = await rpc("counter_redeem", {
+        p_member_id: member.id, p_reward_id: gift.id, p_cost: gift.cost, p_invoice: invoice,
+        p_program: byId("counter-promo").checked ? "Combo/khuyến mãi" : null
+      });
+      member.available_points = remaining;
+      output.textContent = "Đã trao " + gift.name + ". Còn " + remaining + " điểm.";
+      if (byId("earn-dialog").open && !byId("earn-invoice").value) byId("earn-invoice").value = invoice;
+      byId("lookup-balance").textContent = remaining;
+      byId("earn-selected-meta").textContent = member.masked_phone + " · " + remaining +
+        " điểm khả dụng · " + member.pending_points + " điểm chờ";
+      void Promise.allSettled([loadRedemptions(1), loadActivity(1)]);
+    } catch (error) {
+      output.textContent = error.message + " Kiểm tra lịch sử trước khi thử lại.";
+    } finally {
+      dialog.oncancel = null;
+      dialog.querySelectorAll("button,input").forEach(el => { el.disabled = false; });
+      byId("counter-list").replaceChildren();
+      byId("counter-fields").hidden = true;
+      byId("counter-info").textContent = "";
+      redeemBusy = false;
+      if (member === currentMember) updateCounter(member);
+    }
+  }
+
   function renderMember(member) {
     currentMember = member || null;
+    updateCounter(currentMember);
     const box = byId("member-result");
     const authBox=byId("member-auth-box");
     if (!member) { box.hidden = true;if(authBox)authBox.hidden=true;return; }
     box.replaceChildren();
     [["Mã thành viên", member.member_code], ["Số điện thoại", member.masked_phone], ["Tên", member.display_name || "Chưa cập nhật"], ["Điểm khả dụng", member.available_points], ["Điểm chờ", member.pending_points], ["Lượt ghé", member.visit_count]].forEach(function (item) {
       const div = document.createElement("div"); const span = document.createElement("span"); const strong = document.createElement("strong");
+      if (item[0] === "Điểm khả dụng") strong.id = "lookup-balance";
       span.textContent = item[0]; strong.textContent = escapeText(item[1]); div.append(span, strong); box.appendChild(div);
     });
     box.hidden = false;
@@ -173,8 +288,11 @@
   }
 
   async function lookup(phone) {
+    const version = ++lookupVersion;
+    renderMember(null);
     lookupStatus("Đang tra cứu…", "loading");
     const rows = await rpc("lookup_member", { p_phone: phone });
+    if (version !== lookupVersion) return;
     const member = rows && rows[0];
     renderMember(member);
     const createBox = byId("member-create-box");
@@ -507,7 +625,7 @@
     byId("earn-change-member").addEventListener("click",function(){byId("earn-dialog").close();showPanel("member-lookup");byId("member-phone").focus();});
     byId("earn-find-member").addEventListener("click",function(){showPanel("member-lookup");byId("member-phone").focus();});
     byId("member-reset-password").addEventListener("click",async function(){if(!currentMember)return notice("Hãy tra cứu thành viên trước.","error");try{await issueMemberPassword(currentMember,true);}catch(error){notice(error.message,"error");}});
-    byId("member-phone").addEventListener("input",function(event){clearTimeout(memberSuggestionTimer);memberSuggestionTimer=setTimeout(function(){suggestMembers(event.target.value);},250);});
+    byId("member-phone").addEventListener("input",function(event){lookupVersion++;renderMember(null);clearTimeout(memberSuggestionTimer);memberSuggestionTimer=setTimeout(function(){suggestMembers(event.target.value);},250);});
     byId("member-phone").addEventListener("focus",function(event){if(event.target.value.replace(/[^0-9]/g,"").length>=3)suggestMembers(event.target.value);});
     byId("member-phone").addEventListener("blur",function(){setTimeout(hideMemberSuggestions,120);});
     byId("member-phone").addEventListener("keydown",function(event){if(event.key==="Escape")hideMemberSuggestions();});

@@ -39,3 +39,16 @@ label{color:var(--text);font-weight:500}label>span{display:block;margin-bottom:4
 .member-ranking-table td small{display:block;color:var(--muted)}
 .member-ranking-score{color:var(--brand);font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:639px){.earn-tabs button{flex:1 1 0;min-width:0;padding-inline:6px}}
+
+.counter-open { margin-top: 12px; max-width: 100%; white-space: normal; }
+.counter-open[hidden], #counter-fields[hidden] { display: none; }
+.admin-dialog.counter-dialog { width: min(480px, calc(100% - 24px)); padding: 20px; }
+.counter-dialog form { float: right; margin-left: 8px; }
+.counter-dialog h2 { font-size: 18px; overflow-wrap: anywhere; }
+#counter-info, #counter-message { color: #1255a5; font-weight: 600; }
+#counter-fields { clear: both; display: grid; gap: 12px; }
+#counter-invoice { display: block; width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; }
+#counter-list article { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 0; border-top: 1px solid var(--border); }
+#counter-list article div { flex: 1 1 140px; overflow-wrap: anywhere; font-weight: 600; }
+#counter-list small { display: block; margin-top: 4px; font-weight: 400; }
+#counter-list button:disabled { background: #eef0f5; color: #52596b; }
